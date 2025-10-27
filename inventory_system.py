@@ -2,60 +2,80 @@ import json
 import logging
 from datetime import datetime
 
-# Global variable
-stock_data = {}
 
-def addItem(item="default", qty=0, logs=[]):
+def add_item(stock, item="default", qty=0, logs=None):
     if not item:
         return
-    stock_data[item] = stock_data.get(item, 0) + qty
-    logs.append("%s: Added %d of %s" % (str(datetime.now()), qty, item))
+    if logs is None:
+        logs = []
+    stock[item] = stock.get(item, 0) + qty
+    logs.append(f"{datetime.now()}: Added {qty} of {item}")
 
-def removeItem(item, qty):
+
+def remove_item(stock, item, qty):
+    if item in stock:
+        stock[item] -= qty
+        if stock[item] <= 0:
+            del stock[item]
+
+
+def get_qty(stock, item):
+    return stock.get(item, 0)
+
+
+def load_data(file="inventory.json"):
     try:
-        stock_data[item] -= qty
-        if stock_data[item] <= 0:
-            del stock_data[item]
-    except:
-        pass
+        with open(file, "r", encoding="utf-8") as f:
+            stock = json.load(f)
+        logging.info("Inventory data loaded successfully")
+        return stock
+    except FileNotFoundError:
+        logging.warning("No existing inventory file found, starting fresh")
+        return {}
+    except json.JSONDecodeError:
+        logging.error("Error decoding JSON file")
+        return {}
 
-def getQty(item):
-    return stock_data[item]
 
-def loadData(file="inventory.json"):
-    f = open(file, "r")
-    global stock_data
-    stock_data = json.loads(f.read())
-    f.close()
+def save_data(stock, file="inventory.json"):
+    try:
+        with open(file, "w", encoding="utf-8") as f:
+            json.dump(stock, f, indent=4)
+        logging.info("Inventory data saved successfully")
+    except IOError as e:
+        logging.error("Error saving data: %s", e)
 
-def saveData(file="inventory.json"):
-    f = open(file, "w")
-    f.write(json.dumps(stock_data))
-    f.close()
 
-def printData():
-    print("Items Report")
-    for i in stock_data:
-        print(i, "->", stock_data[i])
+def print_data(stock):
+    print("--- Items Report ---")
+    for item, qty in stock.items():
+        print(f"{item} -> {qty}")
+    print("--------------------")
 
-def checkLowItems(threshold=5):
-    result = []
-    for i in stock_data:
-        if stock_data[i] < threshold:
-            result.append(i)
-    return result
+
+def check_low_items(stock, threshold=5):
+    return [item for item, qty in stock.items() if qty < threshold]
+
 
 def main():
-    addItem("apple", 10)
-    addItem("banana", -2)
-    addItem(123, "ten")  # invalid types, no check
-    removeItem("apple", 3)
-    removeItem("orange", 1)
-    print("Apple stock:", getQty("apple"))
-    print("Low items:", checkLowItems())
-    saveData()
-    loadData()
-    printData()
-    eval("print('eval used')")  # dangerous
+    inventory_logs = []
+    stock_data = load_data()
 
-main()
+    add_item(stock_data, "apple", 10, inventory_logs)
+    add_item(stock_data, "banana", 4, inventory_logs)
+    remove_item(stock_data, "apple", 3)
+    remove_item(stock_data, "orange", 1)
+
+    print(f"Apple stock: {get_qty(stock_data, 'apple')}")
+    print(f"Low items: {check_low_items(stock_data)}")
+
+    print_data(stock_data)
+    save_data(stock_data)
+
+    print("\nLogs:")
+    for log_entry in inventory_logs:
+        print(log_entry)
+
+
+if __name__ == "__main__":
+    main()

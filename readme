@@ -1,1 +1,14 @@
-this is lab 5 readme file
+1 . Which issues were the easiest to fix, and which were the hardest? Why? 
+ANS:he easiest issues were quick fixes, like removing the unused import and a dangerous eval() call. The hardest was restructuring the code into a class, which involved changing how data was handled to avoid a messy global variable.
+
+2. Did the static analysis tools report any false positives?  
+There were no false positives. Every issue flagged by the tools, from security risks to coding bugs, was a real problem that needed to be fixed. 
+
+3. How would you integrate static analysis tools into your actual software development 
+workflow? Consider continuous integration (CI) or local development practices. 
+->On my machine: Use a pre-commit hook to run the analysis before I can even commit my code. 
+->In CI/CD: Set up a pipeline to run the analysis automatically on every pull request. If the code fails, the build breaks, so bad code never makes it to the main branch. 
+
+4. What tangible improvements did you observe in the code quality, readability, or potential 
+robustness after applying the fixes? 
+After the fixes, the code is much better. It's more robust because it no longer crashes on bad input. It's more readable and maintainable because of the consistent naming and use of a class. Most importantly, it's more secure after removing a major vulnerability.
